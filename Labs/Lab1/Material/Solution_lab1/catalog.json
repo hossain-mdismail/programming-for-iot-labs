@@ -1,0 +1,19 @@
+{
+  "catalogName": "Smart Home IoT Catalog",
+  "devicesList": [
+    {
+      "deviceID": "d-101",
+      "deviceName": "DHT22_LivingRoom",
+      "availableServices": ["MQTT", "REST"],
+      "measureType": ["temperature", "humidity"],
+      "last_update": "2026-10-15 10:00"
+    },
+    {
+      "deviceID": "d-102",
+      "deviceName": "LightSensor_Kitchen",
+      "availableServices": ["REST"],
+      "measureType": ["light"],
+      "last_update": "2026-10-15 11:30"
+    }
+  ]
+}

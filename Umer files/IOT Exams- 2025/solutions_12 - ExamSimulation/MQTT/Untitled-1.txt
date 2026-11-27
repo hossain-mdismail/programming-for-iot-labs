@@ -1,0 +1,378 @@
+____________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________
+
+import paho.mqtt.client as mqtt
+import time
+import json
+import os
+
+
+Class IOT:
+
+    def__init__(self, broker, port):
+
+        self.broker = broker
+        self.port = port
+
+        self.client = mqtt.client()
+
+    def on_connect(self, client, userdata, flag, rc):
+
+        print ("Connect to client" +str (rc))
+
+        client.subscribe("Sensor/Light")
+
+    def on_message(self, userdata, message, rc):
+
+        data = json.load(message.payload.decode('UTF-8'))
+
+        input_received = data.get("natural light")
+
+        light_required = 100 - input_received
+
+        result_dict = {"Light lumen": light_required}
+
+        results = json.dumps(result_dict)
+
+        self.client.publish("Actuator/led", results)
+
+        print(f"{light_required} is sent")
+
+
+    def start(self):
+
+        self.client.on_connect = self.on_connect
+        self.client.on_message = self.on_message
+
+        self.client.connect("test.mosquitto.org", 1883)
+        self.client.loop_forever()
+
+if __name__ == "__main__":
+
+    my_iot = IOT()
+    my_iot.start()
+
+
+    
+____________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________
+
+## WindTurbine Code
+
+
+import paho.mqtt.client as mqtt
+import json
+import time
+import os
+
+class WindTurbine():
+
+    def __init__(self, broker, port):
+        self.clbroker =broker
+        self.client.port = client.port 
+        self.client = mqt.client("WindTurbine")
+
+
+    def on_connect(self, client, userdata, flag, rc):
+
+        client.subscribe("IoT/wind/sensor/#")
+
+
+    def on_message(self, client, userdata, message):
+
+        topic_spilt = message.topic.split('/')
+
+        topic_id = topic_split[3]
+
+        data = json.load(message.payload.decode('utf-8'))
+
+
+
+        val = data.get("value")
+
+        max_output = data.get("MaxOutputPower")
+
+
+        if 0 <= val <= max_output:
+
+            valid_topic = f"IoT/wind/sensor/{topic_id}/validated"
+
+            self.client.publish(valid_topic, json.dumps(data))
+        else:
+
+            alert_payload = {"id":topic_id,
+            "alert": "Measurement out of range"
+            
+            }
+
+            self.client.publish("IoT/wind/alert", alert_payload)
+
+
+    def start(self):
+
+        self.client.on_connect = self.on_connect
+
+        self.client.on_message  = self.on_message
+
+        self.client.connect("test.mosquitto.org", 1883)
+        self.loop_forever()
+
+
+if __name__ == "__main__":
+
+    my_exam = WindTurbine()
+    my_exam.start()
+
+
+____________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________
+
+## WCF Vote Counter Code [Prof Example]
+
+
+import json
+import paho.mqtt.client as mqtt
+import os
+
+
+Class WCFCounter:
+
+    def __init__(self, broker, port):
+
+        self.client = mqtt.client("WCFVotes")
+
+        self.broker = broker
+        self.port = port
+
+        with open('Filename', 'r') as f:
+            self.catalog= json.load(f)
+
+
+    def on_connect(self, client, userdata,flag, rc):
+
+        print(f"connected with " +str(rc))
+
+        client.subscribe("WCF/2022/votes")
+
+
+    def on_message(self, client, userdata, message):
+
+        data = json.load(message.payload.decode('utf-8'))
+
+
+        voters_name = data.get('players',[])
+
+        for voters in voters_name:
+
+            if players in self.catalog["playerList"]:
+
+                player['name'] = name
+                player[votes'] += 1
+
+        with open("WCFvotes.json",'w') as f:
+
+            json.dumps(self.catalog, f):
+
+        self.publish_stats()
+
+    def publist_stats(self):
+
+        best_p = ""
+        max_v = -1
+        total = 0
+
+        for p in self.catalog["playerList"]:
+            total += p["votes"]
+
+            if p["votes"] > max_v
+
+                max_v = p["votes"]
+                best_p = p["name"]
+
+            
+            if total > 0:
+
+                vote_percent = (max_v/ tota)*100 
+                
+            payload = {"player": best_p,
+            "percentage of vote": vote_percent}
+
+            self.client.publish("WCF/2022/mostvoted", json.dumps(payload))
+
+    def start(self):
+
+        self.client.on_connect = self.on_connect
+        self.client.on_message = self.on_message
+
+        self.client.connect("test.mosquitto.org", 1883)
+
+        self.client.loop_forever
+
+if __name__ == "__main__":
+
+    my_program = WCFCounter()
+    my_program.start()
+
+
+
+
+
+
+____________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________
+
+## GCPC Price Diff Code
+
+
+import json
+import paho.mqtt.client as mqtt
+
+Class GCPC:
+
+
+    def __init__(self, broker, port):
+
+        self.client = mqtt.client("GCPCPriceCal")
+
+        self.yesterday_price = {
+                "Gasoline":
+                    {
+                    "price" 1.685,
+                    "unit":"€/I"
+                    }
+                    ,
+                "Diesel":
+                    {
+                    "price": 1.763,
+                    "unit':"e/'
+                    }
+                "timestamp":"27/01/2023"
+                    
+                    }
+
+    def on_connect(self, client,userdata,flag,rc):
+
+        print(f"Connected to GCPC")
+
+        client.subscribe("GCPC/price")
+
+    def on_message(self, client,userdata,message):
+
+        today = json.load(message.payload.decode('utf-8'))
+"
+        Gas_diff =  self.yesterday_price["Gasoline"]["Price"]- Today["Gasoline"]["Price"]
+        Dis_diff =  self.yesterday_price["Diesel"]["Price"] - Today["Diesel"]["Price"]
+
+
+        output = {
+                "Gasoline":
+                    {
+                    "price" Today["Gasoline"]["Price"],
+                    "unit":Today["Gasoline"]["Unit"],
+                    "difference" : round(Gas_diff, 3)
+                    }
+                    ,
+                "Diesel":
+                    {
+                    "price": today["Diesel"]["Price"],
+                    "unit':today["Diesel"]["Unit"],
+                    "difference" : round(Dis_diff, 3)
+
+                    }
+                "timestamp": today["timestamp"]
+                    
+                    }
+
+        print(json.dumps(output))
+
+        self.yesterday_price = today
+
+    def start(self):
+        self.client.on_connect = self.on_connect
+        self.client.on_message = self.on_message
+
+        self.client.connect("test.mosquitto.org",1883)
+
+
+        self.client.loop_forever
+
+
+if __name__ == "__main__":
+
+    my_exam = GCPC()
+
+    my_exam.start()
+
+____________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________
+
+## Chronometer
+
+import json
+import time
+import paho.mqtt.client as mqtt
+
+
+
+class Chronometer:
+
+    def __init__(self):
+
+        self.client = mqtt.Client("ChronometerApp")
+
+        #state variables
+
+        self.running_time = False
+        self.start_time = 0
+    
+    def on_connect(self, client,userdata,flag,rc):
+
+        client.subscribe("/chronometer/start")
+        client.subscribe("/chronometer/stop")
+
+    def on_message(self,client,userdata,msg):
+        if msg.topic == "/chronometer/start":
+            if not self.running:
+                self.start_timer = time.time()
+                self.running_time = True
+
+            elif msg.topic == "/chronometer/stop":
+
+                self.running_time = False
+
+    def publish_time(self):
+
+        While true:
+
+            if
+
+                eslapsed = int(time.time() - self.start_time)
+
+
+                payload = {"eslapsed":eslapsed, "unit": "seconds"}
+
+
+                self.client.publish("/chronometer/time", json.dumps(payload))
+
+                time.sleep(5)
+
+            else
+
+                time.sleep(1)
+
+    def start(self):
+
+        self.client.on_connect = self.on_connect
+        self.client.on_message = self.on_message
+
+        self.client.connect("test.mosquitto.org", 1883)
+
+        self.client.start_loop()
+
+        self.publish_time()
+
+    if __name__ == ""__main__":
+
+        app = Chronometer()
+
+        app.start()
